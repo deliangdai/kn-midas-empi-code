@@ -1,0 +1,19 @@
+# R session files
+.Rhistory
+.RData
+.Rproj.user/
+*.Rproj
+
+# Data that the scripts expect and that this repository does not redistribute
+beijing-air-quality.csv
+weather_data/
+
+# Output folders of the scripts
+results/
+tables/
+figures/
+logs/
+
+# Stored results and plots, wherever they are written
+*.rds
+*.pdf

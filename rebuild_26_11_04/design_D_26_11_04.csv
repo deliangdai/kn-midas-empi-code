@@ -1,0 +1,13 @@
+"T","J","m","x","phi","theta","sigma","grid","H","cell_id","methods","R","R_heavy"
+100,100,7,1,1,"signed",0.353553390593274,"D",20,484,"oracle|mean|ar1|nl|np|si|krr|kn|fnp|kns",1000,200
+200,100,7,1,1,"signed",0.353553390593274,"D",20,485,"oracle|mean|ar1|nl|np|si|krr|kn|fnp|kns",1000,200
+100,100,7,1,2,"signed",0.353553390593274,"D",20,486,"oracle|mean|ar1|nl|np|si|krr|kn|fnp|kns",1000,200
+200,100,7,1,2,"signed",0.353553390593274,"D",20,487,"oracle|mean|ar1|nl|np|si|krr|kn|fnp|kns",1000,200
+100,100,7,1,3,"signed",0.353553390593274,"D",20,488,"oracle|mean|ar1|nl|np|si|krr|kn|fnp|kns",1000,200
+200,100,7,1,3,"signed",0.353553390593274,"D",20,489,"oracle|mean|ar1|nl|np|si|krr|kn|fnp|kns",1000,200
+100,100,7,1,1,"signed",0.1,"D",20,490,"oracle|mean|ar1|nl|np|si|krr|kn|fnp|kns",1000,200
+200,100,7,1,1,"signed",0.1,"D",20,491,"oracle|mean|ar1|nl|np|si|krr|kn|fnp|kns",1000,200
+100,100,7,1,2,"signed",0.1,"D",20,492,"oracle|mean|ar1|nl|np|si|krr|kn|fnp|kns",1000,200
+200,100,7,1,2,"signed",0.1,"D",20,493,"oracle|mean|ar1|nl|np|si|krr|kn|fnp|kns",1000,200
+100,100,7,1,3,"signed",0.1,"D",20,494,"oracle|mean|ar1|nl|np|si|krr|kn|fnp|kns",1000,200
+200,100,7,1,3,"signed",0.1,"D",20,495,"oracle|mean|ar1|nl|np|si|krr|kn|fnp|kns",1000,200
