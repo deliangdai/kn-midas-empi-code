@@ -2,12 +2,12 @@
 
 R code for the manuscript "Kernel Nonparametric MIDAS Regression for Mixed-Frequency Forecasting with Long Lag Windows" by Yuli Liang, Ruike Wang, Bin Zhang and Deliang Dai.
 
-The repository holds the estimation code, the Monte Carlo study, the application to weekly ozone in Beijing, the numerical checks of the theoretical results, and the tests and verification scripts. It holds code only. Data, stored results, logs, tables and figures are not included.
+The repository holds the estimation code, the Monte Carlo study, the application to weekly ozone in Beijing, the numerical checks of the theoretical results, the tests and verification scripts, and the runs that were added in the revision of November 2026. It holds code only. Data, stored results, logs, tables and figures are not included.
 
 ## Requirements
 
 - R. The results were produced with R 4.6.2 on Windows 11 (x86_64-w64-mingw32), on a machine with 8 cores and 16 threads.
-- Base R and the package `parallel`, which ships with R. No other package is needed. If `midasr` is installed, `test_kn_midas_26_11_04.R` runs two extra cross-checks against it. Without `midasr` it reports them as skipped.
+- Base R and the package `parallel`, which ships with R. Two scripts of the revision of November 2026, `sim_extension_26_11_10.R` and `emp_job_surface_26_11_11.R`, also use `mgcv`, a recommended package that comes with the standard distribution of R (version 1.9.4 in the stored runs). No other package is needed. If `midasr` is installed, `test_kn_midas_26_11_04.R` runs two extra cross-checks against it. Without `midasr` it reports them as skipped.
 - Run every script with `Rscript` from a shell. Each script finds its own folder from the command line of `Rscript`, so a script that is sourced in an interactive session does not find the other files.
 - On Linux and macOS, clone into a path without spaces. Most scripts read their own path without decoding the way `Rscript` writes a space on these systems.
 - Scripts that take `<n_workers>` start that many R worker processes with `makeCluster`. The results do not depend on the number of workers, because every replication and every forecast origin has its own seed.
@@ -22,6 +22,7 @@ The folder names carry the date on which the code was written, and the scripts c
 | `manuscript_revision_26_11_05/code/` | Estimators for several regressors, grid E, the first version of the application, the numerical checks of the theory |
 | `manuscript_revision_weather_26_11_05/code/` | The final application with corrected dates and with weather, the data checks, FNP-MIDAS with a scaled regressor, the scripts that queued the long runs |
 | `manuscript_revision_final_26_11_05/code/` | Merging of the raw simulation results, the final summaries and tables, verification of the numbers quoted in the manuscript |
+| `manuscript_revision_26_11_10/code/` | The runs of the revision of November 2026: a check of the algorithm and of the bound, an experiment on the length of the lag window, a further design with three more comparators, an ablation of the simplex, and a penalised surface model in the application |
 
 Every script states its purpose and its usage in the comment at its top.
 
@@ -32,10 +33,10 @@ The two files that hold the methods are
 
 ## Output folders
 
-The scripts write to folders named `results`, `tables`, `figures` and `logs`. In `rebuild_26_11_04/` these folders sit in the folder itself, and in the three other folders they sit next to `code/`. Some scripts create the folder they write to and some expect it to exist, so create all of them once after cloning.
+The scripts write to folders named `results`, `tables`, `figures` and `logs`. In `rebuild_26_11_04/` these folders sit in the folder itself, and in the four other folders they sit next to `code/`. Some scripts create the folder they write to and some expect it to exist, so create all of them once after cloning.
 
 ```bash
-mkdir -p rebuild_26_11_04/{results,logs} manuscript_revision_26_11_05/{results,tables,figures,logs} manuscript_revision_weather_26_11_05/{results,tables,figures,logs,weather_data} manuscript_revision_final_26_11_05/{results,tables,figures,logs}
+mkdir -p rebuild_26_11_04/{results,logs} manuscript_revision_26_11_05/{results,tables,figures,logs} manuscript_revision_weather_26_11_05/{results,tables,figures,logs,weather_data} manuscript_revision_final_26_11_05/{results,tables,figures,logs} manuscript_revision_26_11_10/{results,tables,logs}
 ```
 
 These folders are listed in `.gitignore`.
@@ -156,6 +157,46 @@ Rscript $D/table_data_checks_26_11_05.R
 In the stored runs the first version took 107 minutes on 8 workers, the run with weather 3.6 hours on 14 workers and the rerun of NP-MIDAS and FNP-MIDAS with scaled regressors about 3 hours on 14 workers.
 
 Further checks of the application are `check_robust_tests_weather_26_11_05.R` (other variance estimators for the tests of equal accuracy), `check_units_26_11_05.R <n_workers>` (dependence of each method on the units of the regressors), `reproduce_weather_runs_26_11_05.R <n_workers>` (random forecast origins rerun and compared with the stored forecasts) and `test_weather_26_11_05.R <n_workers>` (unit tests of the data and the forecast job).
+
+## Revision of November 2026
+
+The folder `manuscript_revision_26_11_10/code/` holds the runs that were added in the revision of the manuscript. They call the estimators of `rebuild_26_11_04/kn_midas_core_26_11_04.R` as they are, they have seeds of their own, and they change no stored result of the runs above. The four simulation scripts read the number of workers and the number of replications from the environment variables `KN_WORKERS` and `KN_REPS`. With the argument `time` they run one replication that is outside the design and print its run time.
+
+| Script | Content | Time of the stored run |
+|---|---|---|
+| `check_theory_26_11_10.R` | Six cells, 500 replications, thirteen starting values in each replication. Records whether the objective ever rose, the gap between the better of two starts and the lowest value among thirteen, and both sides of the bound on the in-sample prediction error | 2 to 8 minutes per cell |
+| `sim_long_window_26_11_10.R` | T = 200 with lag windows of 50, 100, 200, 400 and 800 lags, two noise levels, 100 replications, errors on 200 new rows | 70 minutes |
+| `sim_extension_26_11_10.R` | A design of 24 cells that was fixed before it was run, with three further comparators: a penalised surface model, a lag profile with one parameter, and FNP-MIDAS tuned by cross-validation | about 2 minutes per cell on 14 workers |
+| `sim_ablation_26_11_11.R` | 54 cells, 100 replications. KN-MIDAS on the grid of the paper, on a wider grid of the penalty on the weights, and on the hyperplane in place of the simplex | 4 to 40 seconds per cell on 14 workers |
+| `check_linear_profile_26_11_11.R` | 180 fits on short windows. Shape of the fitted weights at the top of the penalty grid and scaling of the penalty with the length of the window. Prints its results and writes no file | 17 seconds on one core in a rerun |
+| `make_tables_26_11_11.R` | Reads the four result files of the simulation scripts, writes nine tables and prints the numbers that the text quotes | seconds |
+| `make_pilot_table_26_11_11.R` | Table of all ten cells of the pilot `pilot4_26_11_04.R` from its stored results | seconds |
+| `run_emp_surface_26_11_11.R <n_workers>` | The penalised surface model on the 13 configurations of the application. The job of one forecast origin is `emp_job_surface_26_11_11.R` | 81 minutes on 14 workers |
+| `summarise_emp_surface_26_11_11.R` | Compares the surface model with the stored forecasts of the other methods, runs the tests and writes one table | seconds |
+
+```bash
+R=manuscript_revision_26_11_10/code
+KN_REPS=500 Rscript $R/check_theory_26_11_10.R
+Rscript $R/sim_long_window_26_11_10.R
+Rscript $R/sim_extension_26_11_10.R
+Rscript $R/sim_ablation_26_11_11.R
+Rscript $R/check_linear_profile_26_11_11.R
+Rscript $R/make_tables_26_11_11.R
+Rscript $R/run_emp_surface_26_11_11.R $W
+Rscript $R/summarise_emp_surface_26_11_11.R
+```
+
+Points to note.
+
+- `check_theory_26_11_10.R` runs 200 replications unless `KN_REPS` is set. The stored run used 500.
+- The two scripts of the surface model in the application need the two data files below and the stored forecasts of `run_empirical_weather_26_11_05.R` and `run_np_fnp_scaled_26_11_05.R`, so they come after the runs under Application. The run script recomputes the AR(1) and the low-frequency forecasts, and the summary stops unless they agree with the stored ones, which checks that both runs use the same rows.
+- `run_emp_surface_26_11_11.R <n_workers> timing` fits three forecast origins of each set of regressors and prints run times, effective degrees of freedom and warnings, and no forecast. The basis of the surface model was fixed after this timing run and before any of its forecasts was computed.
+- `make_pilot_table_26_11_11.R` reads `rebuild_26_11_04/results/pilot4_26_11_04.rds` through a relative path. Write that file first with the pilot script, with 40 replications as in the stored run, and then call the table script from its own folder.
+
+```bash
+Rscript rebuild_26_11_04/pilot4_26_11_04.R rebuild_26_11_04/results/pilot4_26_11_04.rds $W 40
+(cd manuscript_revision_26_11_10/code && Rscript make_pilot_table_26_11_11.R)
+```
 
 ## Data that the scripts expect
 
